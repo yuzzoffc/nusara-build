@@ -22,14 +22,26 @@ jobs:
       - name: Find project
         id: proj
         run: |
-          f=$(find . -maxdepth 6 \( -name settings.gradle.kts -o -name settings.gradle \) -not -path './.git/*' -print -quit)
+          find_proj() {
+            find "$1" -maxdepth 6 \( -name settings.gradle.kts -o -name settings.gradle \) -not -path '*/.git/*' -print -quit
+          }
+          f=$(find_proj .)
+          if [ -z "$f" ]; then
+            z=$(find . -maxdepth 2 -name '*.zip' -not -path './.git/*' -print -quit)
+            if [ -n "$z" ]; then
+              echo "Proyek tidak ada di repo, mengekstrak $z"
+              mkdir -p "$RUNNER_TEMP/src"
+              unzip -q "$z" -d "$RUNNER_TEMP/src"
+              f=$(find_proj "$RUNNER_TEMP/src")
+            fi
+          fi
           if [ -z "$f" ]; then
             echo "File proyek Gradle tidak ditemukan. Isi repo saat ini:"
             find . -maxdepth 4 -not -path './.git/*' | sort | head -n 80
             exit 1
           fi
           echo "Proyek ditemukan: $f"
-          echo "dir=$(dirname "$f")" >> "$GITHUB_OUTPUT"
+          echo "dir=$(cd "$(dirname "$f")" && pwd)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v4
         with:
