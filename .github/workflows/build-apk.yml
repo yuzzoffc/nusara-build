@@ -22,11 +22,13 @@ jobs:
       - name: Find project
         id: proj
         run: |
-          f=$(find . -maxdepth 3 -name settings.gradle.kts -not -path './.git/*' | head -n 1)
+          f=$(find . -maxdepth 6 \( -name settings.gradle.kts -o -name settings.gradle \) -not -path './.git/*' -print -quit)
           if [ -z "$f" ]; then
-            echo "settings.gradle.kts tidak ditemukan di repo ini"
+            echo "File proyek Gradle tidak ditemukan. Isi repo saat ini:"
+            find . -maxdepth 4 -not -path './.git/*' | sort | head -n 80
             exit 1
           fi
+          echo "Proyek ditemukan: $f"
           echo "dir=$(dirname "$f")" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v4
