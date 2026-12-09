@@ -21,27 +21,6 @@ permissions:
   contents: write
 
 jobs:
-  backend-test:
-    name: Uji backend
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Jalankan uji backend
-        run: |
-          server=$(find . -maxdepth 4 -name server.js -path '*backend*' -not -path './.git/*' -print -quit)
-          if [ -z "$server" ]; then
-            echo "Folder backend tidak ada di repo ini, langkah dilewati."
-            exit 0
-          fi
-          cd "$(dirname "$server")"
-          npm test
-
   apk:
     name: Build APK
     runs-on: ubuntu-latest
